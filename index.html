@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hong Kong Plaza Community Portal</title>
+<style>
+  body { margin: 0; border-top: 16px solid #961818; color: #1f1a17; font: 20px/1.6 Verdana, sans-serif; }
+  p { margin: 0; padding: 32px 24px; text-align: center; }
+</style>
+</head>
+<body>
+<p id="loading" role="status">Loading...<br>載入中...<br>加载中...</p>
+<noscript><p>Please turn on JavaScript. 請開啟 JavaScript。 请启用 JavaScript。</p></noscript>
+<script>
+// The pages and the data come from the board's Google account. "omit" leaves out the visitor's own Google sign-in,
+// which otherwise makes Google show "Sorry, unable to open the file" to people with several accounts.
+(function () {
+  var PORTAL = 'https://script.google.com/macros/s/AKfycby3jR8Q3s4dt_ZpjnALmC379OGnDFYxb1j0kDQDLuereeyfR25sItifVgkMLuDI2yiK/exec';
+
+  function ask(url, options) {
+    return fetch(url, Object.assign({ credentials: 'omit', cache: 'no-store' }, options)).then(function (r) { return r.json(); });
+  }
+
+  // Stands in for google.script.run, which only exists on Google's own address.
+  function run(done, failed) {
+    return new Proxy({}, { get: function (_, name) {
+      if (name === 'withSuccessHandler') return function (f) { return run(f, failed); };
+      if (name === 'withFailureHandler') return function (f) { return run(done, f); };
+      return function () {
+        ask(PORTAL, { method: 'POST', body: JSON.stringify({ f: name, a: Array.from(arguments) }) }).then(function (r) {
+          if (r.e !== undefined) failed(new Error(r.e)); else done(r.v);
+        }, function () { failed(new Error('Could not connect. Check your internet connection and try again.')); });
+      };
+    } });
+  }
+  window.google = { script: { run: run(function () {}, function () {}) } };
+
+  var query = new URLSearchParams(location.search);
+  query.set('github', '1');
+  ask(PORTAL + '?' + query).then(function (page) {
+    var title = document.createElement('title');
+    title.textContent = page.title;
+    var head = '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' + title.outerHTML;
+    document.open();
+    document.write(page.html.replace('<head>', function () { return head; }));
+    document.close();
+  }).catch(function (err) {
+    console.error(err);
+    document.getElementById('loading').innerHTML = 'The page could not be loaded. Please refresh to try again.<br>未能載入頁面，請重新整理再試。<br>无法加载页面，请刷新重试。';
+  });
+})();
+</script>
+</body>
+</html>
