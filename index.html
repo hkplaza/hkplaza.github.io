@@ -4,52 +4,573 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hong Kong Plaza Community Portal</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="stylesheet" href="shared.css?v=15">
+<script>
+// Links from older emails
+if (/[?&]t=/.test(location.search)) location.replace('ticket.html' + location.search);
+else if (/[?&]m=/.test(location.search)) location.replace('manager.html' + location.search);
+</script>
 <style>
-  body { margin: 0; border-top: 16px solid #961818; color: #1f1a17; font: 20px/1.6 Verdana, sans-serif; }
-  p { margin: 0; padding: 32px 24px; text-align: center; }
+  .front { background: var(--red); color: #fff; padding-top: 24px; overflow: hidden; }
+  .sign { display: block; width: 100%; max-width: 440px; margin-top: 32px; }
+  .front h1 { margin-top: 24px; color: var(--cream); }
+  html[lang^="zh"] h1 .name { display: none; }
+  .front p { font-size: 20px; margin: 16px 0 32px; text-wrap: balance; }
+  .start { font-size: 20px; min-width: 216px; min-height: 64px; background: var(--gold); border-color: var(--gold); color: var(--ink); }
+  .start:hover { background: var(--cream); border-color: var(--cream); }
+  .scene { position: relative; width: max-content; margin: 48px auto 0; }
+  .scene::before { content: ""; position: absolute; left: 50%; bottom: 24px; width: 304px; aspect-ratio: 1; border-radius: 50%; background: #b92a22; transform: translateX(-50%); }
+  .building { position: relative; display: block; height: 320px; }
+  /* Fretwork, the pattern used on Chinatown gates and railings */
+  .fret { height: 32px; border: solid var(--gold); border-width: 4px 0; background: var(--red-dark) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M0 20H24M4 20V4H20V15H10V10H15' fill='none' stroke='%23cda452' stroke-width='2'/%3E%3C/svg%3E") center / 24px 24px repeat-x; }
+
+  .emergency { background: var(--ink); color: #fff; padding: 32px 0; }
+  .emergency h2 { font-size: 22px; }
+  .calls { display: grid; gap: 0 32px; margin-top: 16px; }
+  .calls [hidden] { display: none; }
+  .calls a:not([hidden]) { display: flex; align-items: center; min-height: 48px; color: #fff; font-size: 26px; font-weight: bold; }
+  .calls span { align-self: center; margin-bottom: 8px; }
+
+  .calendar { padding-top: 48px; }
+  .calendar h3 { margin: 0; padding: 0; border: 0; min-width: 260px; text-align: center; }
+  .month { display: none; }
+  .soon ul { list-style: none; margin: 0; padding: 0; }
+  .soon li { margin-top: 24px; }
+  .soon .button { margin-top: 24px; width: 100%; }
+  @media (min-width: 840px) {
+    .soon { display: none; }
+    .month { display: block; }
+    .turn { display: flex; align-items: center; gap: 16px; margin-top: 24px; }
+    .turn .button { min-width: 56px; padding: 0; font-size: 26px; line-height: 1; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 16px 0 0; padding: 0; list-style: none; font-size: 16px; }
+    .legend li { display: flex; align-items: center; gap: 8px; }
+    .legend i { width: 16px; height: 16px; }
+    .month table { width: 100%; margin-top: 16px; border-collapse: collapse; table-layout: fixed; }
+    .month th { padding: 8px; text-align: left; font-size: 16px; }
+    .month td { height: 88px; padding: 8px; border: 1px solid var(--line); vertical-align: top; }
+    .month td.off { background: #f5f1ea; }
+    .month .today > span { display: inline-block; min-width: 32px; padding: 0 6px; background: var(--red); color: #fff; font-weight: bold; text-align: center; }
+    .chip { margin-top: 8px; padding-left: 8px; border-left: 6px solid; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+    .chip b { display: block; }
+  }
+
+  .main { display: grid; gap: 48px; padding-top: 48px; padding-bottom: 72px; }
+  .after ol { padding-left: 32px; margin-top: 16px; }
+  .after li { padding: 0 0 8px 4px; text-wrap: pretty; }
+  .after .contact { margin-top: 40px; }
+  .after h3 { margin-top: 16px; padding: 0; border: 0; font-size: 18px; }
+  .after p { overflow-wrap: anywhere; }
+  .after p a { display: inline-flex; align-items: center; min-height: 44px; }
+  .after li::marker { font-weight: bold; color: var(--red); }
+
+  h3 { margin-top: 48px; padding-top: 24px; border-top: 2px solid var(--red); }
+  .note { margin-top: 8px; }
+  .field { margin-top: 24px; border: 0; min-width: 0; }
+  .field > label:not(.pick), legend { display: block; padding: 0; font-weight: bold; }
+  legend { float: left; width: 100%; margin-bottom: 8px; }
+  legend ~ * { clear: both; }
+  .hint { font-size: 16px; color: var(--soft); }
+  .field .box, .error + .choices, .pick { margin-top: 8px; }
+  .error[hidden] + .choices { margin-top: 0; }
+  .hint + .error[hidden] + .choices { margin-top: 8px; }
+  .short { max-width: 216px; }
+  .field:has(.error:not([hidden])) { border-left: 6px solid var(--error); padding-left: 16px; }
+  .field:has(.error:not([hidden])) .box { border-color: var(--error); }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .choices label { position: relative; display: grid; }
+  .choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .choices span { display: flex; align-items: center; min-height: 64px; padding: 8px 16px; line-height: 1.3; border: 2px solid var(--line); }
+  .choices input:hover + span { border-color: var(--red); }
+  .choices :checked + span { background: var(--red); border-color: var(--red); color: #fff; font-weight: bold; }
+  .choices :focus-visible + span, #files:focus-visible + .pick { outline: 3px solid #1a5fb4; outline-offset: 3px; }
+  #files { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .pick { display: flex; align-items: center; justify-content: center; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  @media (max-width: 480px) { .pair { grid-template-columns: 1fr; } }
+  #chosen { margin-top: 8px; overflow-wrap: anywhere; }
+  .private { margin: 48px 0 24px; font-size: 16px; color: var(--soft); }
+  .private a { overflow-wrap: anywhere; }
+  .send { width: 100%; min-height: 64px; font-size: 22px; }
+  #message { margin-top: 16px; }
+  #done:focus { outline: 0; }
+  #done p { margin-top: 16px; }
+  #done b { display: block; font-size: 40px; line-height: 1.4; color: var(--red); }
+
+  @media (min-width: 840px) {
+    .front > .wrap { display: grid; grid-template-columns: 1fr auto; column-gap: 48px; }
+    #lang { grid-column: 1 / -1; position: relative; z-index: 1; }
+    .words { align-self: center; padding: 32px 0; }
+    .sign { margin-top: 0; }
+    .scene { margin: 0; align-self: end; }
+    .scene::before { width: 408px; bottom: 32px; }
+    .building { height: 456px; }
+    .calls { grid-template-columns: max-content 1fr; }
+    .calls span { margin: 0; }
+    .main { grid-template-columns: minmax(0, 632px) 315px; column-gap: 45px; }
+    .after { grid-column: 2; grid-row: 1; align-self: start; position: sticky; top: 32px; }
+    .after h2 { font-size: 22px; }
+    #form, #done { grid-column: 1; grid-row: 1; }
+  }
+
+  /* Wide screens: the calendar sits beside the building and hangs over the emergency strip.
+     In a busy month only the strip grows, so the red banner stays the same. */
+  @media (min-width: 1340px) {
+    :root { --calendar: clamp(690px, calc(412px + 20.4vw), 800px); }
+    .wrap { max-width: 1808px; }
+    .banner { display: grid; grid-template: auto 1fr / 100%; }
+    .front { grid-area: 1 / 1; }
+    .emergency { grid-area: 2 / 1; }
+    .front > .wrap { grid-template-columns: minmax(0, 1fr) auto var(--calendar); column-gap: 28px; }
+    #lang { grid-column: 1 / 3; }
+    .words { grid-area: 2 / 1; padding-right: 16px; }
+    .scene { grid-area: 2 / 2; }
+    .building { height: clamp(290px, calc(27vw - 72px), 440px); }
+    .scene::before { width: 125%; }
+    .emergency .wrap { padding-right: calc(var(--calendar) + 52px); }
+    .calendar { grid-area: 1 / 1 / 3 / 2; justify-self: end; align-self: start; z-index: 1; width: var(--calendar); margin: 24px max(24px, 50% - 880px) 24px 0; padding: 16px; background: #fff; border: 1px solid var(--gold); font-family: Arial, var(--chinese), sans-serif; }
+    .calendar h2 { position: absolute; clip-path: inset(50%); }
+    .turn { margin-top: 0; }
+    .turn .button { min-height: 48px; min-width: 48px; }
+    .legend { gap: 4px 16px; margin-top: 12px; }
+    .month table { margin-top: 8px; }
+    .month th { padding: 6px; }
+    .month td { height: 62px; padding: 4px 6px; }
+    .chip { margin-top: 4px; padding-left: 6px; border-left-width: 5px; line-height: 1.25; hyphens: auto; }
+    .main { grid-template-columns: minmax(0, 1fr) var(--calendar); column-gap: 28px; }
+    #form, #done { max-width: 800px; }
+    .after { max-width: 400px; }
+  }
 </style>
 </head>
 <body>
-<p id="loading" role="status">Loading...<br>載入中...<br>加载中...</p>
-<noscript><p>Please turn on JavaScript. 請開啟 JavaScript。 请启用 JavaScript。</p></noscript>
+<div class="banner">
+<div class="front on-dark"><div class="wrap">
+<div id="lang" translate="no"><button type="button" data-lang="en">English</button><button type="button" data-lang="zh">繁體</button><button type="button" data-lang="cn">简体</button></div>
+<script src="shared.js?v=15"></script>
+<div class="words">
+<svg class="sign" role="img" aria-label="香港花園" xmlns="http://www.w3.org/2000/svg" viewBox="30 29 4230 940"><path fill="#f0e2c4" d="M838 135 732 29C591 79 320 138 105 163L107 180C215 180 333 176 445 168V264H49L57 292H326C261 398 155 509 30 580L37 592C100 571 160 546 215 518V967H233C281 967 331 941 331 929V896H681V964H701C739 964 797 942 798 935V606C818 602 831 593 837 585L724 499L671 559H338L224 513C312 467 388 410 445 345V535H466C527 535 563 510 564 504V348C667 400 789 485 851 557C980 589 984 350 564 322V292H941C955 292 966 287 969 276C924 236 848 177 848 177L782 264H564V158C642 150 714 141 774 132C804 145 827 144 838 135ZM681 587V712H331V587ZM331 868V740H681V868ZM1207 39 1199 46C1232 85 1271 146 1281 201C1381 273 1472 80 1207 39ZM1134 256 1126 262C1160 298 1194 356 1201 408C1296 479 1389 293 1134 256ZM1182 667C1171 667 1138 667 1138 667V687C1160 689 1175 693 1188 703C1211 718 1216 811 1197 916C1205 953 1226 968 1249 968C1295 968 1327 936 1329 886C1332 798 1294 760 1291 707C1290 682 1297 648 1304 617C1312 583 1344 473 1373 373L1380 397H1521C1512 420 1501 444 1489 467C1447 548 1388 624 1314 681L1323 694C1385 666 1440 632 1489 593V849C1489 929 1519 948 1632 948H1764C1967 948 2015 929 2015 879C2015 859 2006 847 1972 834L1968 713H1957C1939 771 1923 814 1911 831C1904 841 1895 844 1880 845C1861 846 1821 846 1775 846H1649C1607 846 1601 842 1601 824V695H1764V742H1782C1815 742 1870 727 1871 721V556C1904 604 1945 644 1994 674C2008 615 2040 577 2082 567L2084 556C1985 530 1881 474 1820 397H2050C2064 397 2075 392 2077 381C2037 343 1969 287 1969 287L1909 369H1859V228H2032C2046 228 2057 223 2060 212C2021 174 1955 120 1955 120L1898 199H1859V80C1885 76 1894 66 1896 52L1747 39V199H1632V80C1658 76 1667 66 1669 51L1525 39V199H1388L1396 228H1525V369H1374L1407 259L1391 256C1232 612 1232 612 1212 647C1200 667 1196 667 1182 667ZM1764 666H1601V544H1764ZM1755 515H1614L1582 503C1608 470 1631 435 1649 397H1797C1807 429 1818 458 1831 486L1803 465ZM1632 369V228H1747V369ZM3076 80 3019 159H2961V73C2980 70 2986 63 2987 53L2843 40V159H2727L2735 188H2843V316H2865C2907 316 2961 297 2961 289V188H3152C3166 188 3177 183 3179 172C3141 134 3076 80 3076 80ZM2613 80 2557 159H2529V72C2548 70 2554 62 2555 52L2412 39V159H2233L2241 188H2412V315H2433C2476 315 2529 296 2529 288V188H2689C2702 188 2713 183 2716 172C2678 134 2613 80 2613 80ZM2857 339 2708 324V832C2708 916 2736 938 2841 938H2945C3117 938 3164 916 3164 866C3164 844 3155 831 3123 817L3119 677H3108C3090 739 3072 794 3061 812C3054 822 3046 825 3033 826C3019 827 2990 827 2956 827H2865C2831 827 2824 821 2824 802V564H3104C3119 564 3129 559 3132 548C3090 507 3017 447 3017 447L2954 536H2824V364C2847 362 2856 352 2857 339ZM2564 523 2512 504C2545 471 2576 433 2605 392C2628 396 2642 387 2647 376L2496 310C2431 462 2323 601 2227 681L2236 692C2297 665 2358 631 2415 589V969H2437C2482 969 2531 947 2533 940V543C2551 539 2561 533 2564 523ZM3680 577V574H3707C3658 631 3586 682 3503 718L3512 733C3559 721 3605 706 3647 688V735C3647 750 3642 758 3611 778L3663 856C3670 852 3678 844 3684 834C3761 789 3833 742 3869 719L3865 706L3740 739V640C3772 621 3800 599 3823 574H3915V593H3932C3945 593 3961 590 3976 586C3959 606 3938 631 3918 652C3883 638 3841 626 3790 617L3783 630C3882 694 3958 774 3984 820C4055 861 4117 752 3962 671C3992 663 4022 654 4041 646C4059 653 4068 651 4074 644L4000 577C4008 574 4013 570 4013 568V460C4027 458 4037 451 4042 445L3950 378L3907 423H3685L3584 383V606H3598C3636 606 3680 585 3680 577ZM3503 718V123H4101V858H3503ZM3870 162 3738 150V238H3555L3563 267H3738V335H3517L3525 364H4072C4086 364 4095 359 4098 348C4062 316 4004 273 4004 273L3954 335H3842V267H4029C4043 267 4052 262 4055 251C4020 220 3965 179 3965 179L3916 238H3842V185C3863 181 3869 173 3870 162ZM3915 452V545H3680V452ZM3503 923V887H4101V962H4120C4163 962 4218 934 4219 924V142C4240 138 4253 130 4260 121L4148 31L4091 95H3513L3387 42V968H3407C3457 968 3503 939 3503 923Z"/></svg>
+<h1><span class="name">Hong Kong Plaza</span> Community Portal</h1>
+<p>Tell the board about a problem in the building, or send a request.</p>
+<button type="button" class="button start">Fill in the form</button>
+</div>
+<div class="scene"><svg class="building" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="226 134 428 619"><path fill="#16323f" d="M234 330L258 318L258 745L234 745z"/><path fill="none" stroke="#4f8296" stroke-width="2" d="M246 324L246 540M234 356L258 352M234 380L258 376M234 404L258 400M234 428L258 424M234 452L258 448M234 476L258 472M234 500L258 496M234 524L258 520"/><path fill="#16323f" d="M258 232L298 214L298 745L258 745z"/><path fill="none" stroke="#4f8296" stroke-width="2" d="M271 226L271 540M285 220L285 540M258 258L298 254M258 282L298 278M258 306L298 302M258 330L298 326M258 354L298 350M258 378L298 374M258 402L298 398M258 426L298 422M258 450L298 446M258 474L298 470M258 498L298 494M258 522L298 518"/><path fill="#b98457" d="M298 212L318 200L318 745L298 745z"/><path fill="#5b9bb0" d="M234 530L318 512L318 745L234 745z"/><path fill="none" stroke="#173f50" stroke-width="2" d="M255 526L255 745M276 521L276 745M297 516L297 745M234 601L318 589M234 672L318 666"/><path fill="#d9a878" d="M463 218L488 224L488 509L463 496z"/><path fill="#b98457" d="M478 221L488 224L488 509L478 503z"/><path fill="#d9a878" d="M488 244L513 250L513 521L488 509z"/><path fill="#b98457" d="M502 247L513 250L513 521L502 516z"/><path fill="#d9a878" d="M513 268L542 274L542 536L513 521z"/><path fill="#b98457" d="M530 272L542 274L542 536L530 530z"/><path fill="#d9a878" d="M542 306L562 310L562 546L542 536z"/><path fill="#b98457" d="M554 309L562 310L562 546L554 542z"/><path fill="#d9a878" d="M562 350L577 353L577 553L562 546z"/><path fill="#b98457" d="M571 352L577 353L577 553L571 550z"/><path fill="#d9a878" d="M577 384L591 387L591 560L577 553z"/><path fill="#b98457" d="M585 386L591 387L591 560L585 557z"/><path fill="#d9a878" d="M591 416L604 419L604 567L591 560z"/><path fill="#b98457" d="M598 418L604 419L604 567L598 564z"/><path fill="#d9a878" d="M604 446L616 449L616 573L604 567z"/><path fill="#b98457" d="M611 448L616 449L616 573L611 570z"/><path fill="#f0e2c4" d="M566 384L592 389L592 401L566 396zM566 418L592 423L592 435L566 430zM566 452L592 457L592 469L566 464zM566 486L592 491L592 503L566 498zM566 520L592 525L592 537L566 532zM594 412L620 417L620 429L594 424zM594 446L620 451L620 463L594 458zM594 480L620 485L620 497L594 492zM594 514L620 519L620 531L594 526z"/><path fill="#3a1210" d="M463 560L646 640L646 745L463 745z"/><path fill="#cda452" d="M496 574L504 578L504 745L496 745zM536 592L544 595L544 745L536 745zM574 608L582 612L582 745L574 745zM610 624L618 628L618 745L610 745zM636 636L644 639L644 745L636 745z"/><path fill="#5b9bb0" d="M463 492L646 584L646 650L463 572z"/><path fill="#f0e2c4" d="M463 492L646 584L646 593L463 502z"/><path fill="none" stroke="#173f50" stroke-width="2" d="M486 514L486 582M508 524L508 591M529 535L529 600M549 545L549 609M569 555L569 617M588 564L588 625M605 573L605 633M622 580L622 640M636 588L636 646M463 537L646 621"/><path fill="#5fa5b8" d="M313 176L326 156L326 745L313 745z"/><path fill="#8fc7d3" d="M326 156L348 144L348 745L326 745z"/><path fill="#c4e6ea" d="M348 144L380 142L380 745L348 745z"/><path fill="#8fc7d3" d="M380 142L411 151L411 745L380 745z"/><path fill="#4e93aa" d="M411 151L429 175L429 745L411 745zM429 175L446 198L446 745L429 745zM446 198L463 221L463 745L446 745z"/><path fill="none" stroke="#173f50" stroke-width="3" d="M313 220L326 201M326 201L348 190M348 190L380 188M380 188L411 197M411 197L429 219M429 219L446 240M446 240L463 261"/><path fill="none" stroke="#173f50" stroke-width="1" d="M313 232L326 214M326 214L348 204M348 204L380 202M380 202L411 210M411 210L429 231M429 231L446 252M446 252L463 273"/><path fill="none" stroke="#173f50" stroke-width="3" d="M313 264L326 247M326 247L348 236M348 236L380 235M380 235L411 242M411 242L429 263M429 263L446 282M446 282L463 302"/><path fill="none" stroke="#173f50" stroke-width="1" d="M313 276L326 260M326 260L348 250M348 250L380 248M380 248L411 256M411 256L429 275M429 275L446 294M446 294L463 313"/><path fill="none" stroke="#173f50" stroke-width="3" d="M313 307L326 292M326 292L348 283M348 283L380 281M380 281L411 288M411 288L429 306M429 306L446 324M446 324L463 342"/><path fill="none" stroke="#173f50" stroke-width="1" d="M313 320L326 305M326 305L348 296M348 296L380 294M380 294L411 301M411 301L429 319M429 319L446 336M446 336L463 354"/><path fill="none" stroke="#173f50" stroke-width="3" d="M313 351L326 337M326 337L348 329M348 329L380 328M380 328L411 334M411 334L429 350M429 350L446 366M446 366L463 382"/><path fill="none" stroke="#173f50" stroke-width="1" d="M313 364L326 350M326 350L348 342M348 342L380 341M380 341L411 347M411 347L429 363M429 363L446 378M446 378L463 394"/><path fill="none" stroke="#173f50" stroke-width="3" d="M313 395L326 382M326 382L348 375M348 375L380 374M380 374L411 380M411 380L429 394M429 394L446 408M446 408L463 422"/><path fill="none" stroke="#173f50" stroke-width="1" d="M313 407L326 396M326 396L348 388M348 388L380 387M380 387L411 392M411 392L429 407M429 407L446 420M446 420L463 434"/><path fill="none" stroke="#173f50" stroke-width="3" d="M313 439L326 428M326 428L348 421M348 421L380 420M380 420L411 425M411 425L429 438M429 438L446 450M446 450L463 463"/><path fill="none" stroke="#173f50" stroke-width="1" d="M313 451L326 441M326 441L348 435M348 435L380 434M380 434L411 438M411 438L429 451M429 451L446 462M446 462L463 474"/><path fill="none" stroke="#173f50" stroke-width="3" d="M313 482L326 473M326 473L348 468M348 468L380 467M380 467L411 471M411 471L429 482M429 482L446 492M446 492L463 503"/><path fill="none" stroke="#173f50" stroke-width="1" d="M313 495L326 486M326 486L348 481M348 481L380 480M380 480L411 484M411 484L429 494M429 494L446 505M446 505L463 515"/><path fill="none" stroke="#173f50" stroke-width="3" d="M313 526L326 518M326 518L348 514M348 514L380 513M380 513L411 516M411 516L429 526M429 526L446 535M446 535L463 544"/><path fill="none" stroke="#173f50" stroke-width="1" d="M313 539L326 531M326 531L348 527M348 527L380 526M380 526L411 530M411 530L429 538M429 538L446 547M446 547L463 555"/><path fill="none" stroke="#173f50" stroke-width="3" d="M313 570L326 564M326 564L348 560M348 560L380 560M380 560L411 562M411 562L429 570M429 570L446 577M446 577L463 584"/><path fill="none" stroke="#173f50" stroke-width="1" d="M313 582L326 577M326 577L348 573M348 573L380 573M380 573L411 575M411 575L429 582M429 582L446 589M446 589L463 595"/><path fill="none" stroke="#173f50" stroke-width="3" d="M313 614L326 609M326 609L348 606M348 606L380 606M380 606L411 608M411 608L429 614M429 614L446 619M446 619L463 624"/><path fill="none" stroke="#173f50" stroke-width="1" d="M313 626L326 622M326 622L348 620M348 620L380 619M380 619L411 621M411 621L429 626M429 626L446 631M446 631L463 636"/><path fill="none" stroke="#173f50" stroke-width="3" d="M313 658L326 654M326 654L348 652M348 652L380 652M380 652L411 654M411 654L429 657M429 657L446 661M446 661L463 664"/><path fill="none" stroke="#173f50" stroke-width="1" d="M313 670L326 667M326 667L348 666M348 666L380 666M380 666L411 667M411 667L429 670M429 670L446 673M446 673L463 676"/><path fill="none" stroke="#173f50" stroke-width="3" d="M313 701L326 700M326 700L348 699M348 699L380 699M380 699L411 699M411 699L429 701M429 701L446 703M446 703L463 705"/><path fill="none" stroke="#173f50" stroke-width="1" d="M313 714L326 713M326 713L348 712M348 712L380 712M380 712L411 712M411 712L429 714M429 714L446 715M446 715L463 716"/><path fill="none" stroke="#173f50" stroke-width="2" d="M326 156L326 745M348 144L348 745M380 142L380 745M411 151L411 745M429 175L429 745M446 198L446 745"/><path fill="none" stroke="#f0e2c4" stroke-width="6" d="M313 176L326 156M326 156L348 144M348 144L380 142M380 142L411 151M411 151L429 175M429 175L446 198M446 198L463 221"/><path fill="#cda452" d="M226 739L654 739L654 753L226 753z"/></svg></div>
+</div>
+<div class="fret"></div></div>
+
+<div class="emergency on-dark"><div class="wrap">
+<h2>Emergency? Do not use this form.</h2>
+<div class="calls">
+<a href="tel:911">911</a> <span>Fire or danger to life</span>
+<a id="emergencyPhone" translate="no" hidden></a> <span hidden>Flood, elevator entrapment or other building emergency</span>
+</div>
+</div></div>
+
+<section class="wrap calendar">
+<h2>What is happening in the building</h2>
+<div class="month">
+  <div class="turn"><button type="button" class="button quiet" id="back" aria-label="Previous month">&#8249;</button><h3 id="monthName" aria-live="polite"></h3><button type="button" class="button quiet" id="next" aria-label="Next month">&#8250;</button><span id="loading" role="status"></span></div>
+  <ul class="legend" id="legend"></ul>
+  <table><thead><tr id="days"></tr></thead><tbody id="weeks"></tbody></table>
+</div>
+<div class="soon"><ul id="soon"></ul></div>
+</section>
+</div>
+
+<div class="wrap main">
+<div class="after">
+<h2>What happens after you send it</h2>
+<ol>
+<li>You get a ticket number.</li>
+<li>The board gets an email right away.</li>
+<li>The board follows up or passes it to the property manager, who may contact you.</li>
+</ol>
+<h2 class="contact">Contact us</h2>
+<h3>Building board</h3>
+<p><a href="mailto:hkpboard@gmail.com" translate="no">hkpboard@gmail.com</a></p>
+<h3>Property management company</h3>
+<p><b translate="no">Condo Base Management Inc</b></p>
+<p><span translate="no">Peter Chu</span> <span>or</span> <span translate="no">Caleb Chu</span></p>
+<p><a href="tel:+14038046182" translate="no">403-804-6182</a></p>
+<p><a href="mailto:condobasemgmt@gmail.com" translate="no">condobasemgmt@gmail.com</a></p>
+</div>
+
+<div id="done" tabindex="-1" hidden></div>
+
+<form id="form" novalidate>
+  <h2>Report a problem or send a request</h2>
+  <p class="note">Boxes marked * are required.</p>
+  <div class="field">
+    <label for="code">Access code *</label>
+    <p class="hint" id="code-hint">Given to residents and owners by the board.</p>
+    <p class="error" id="code-error" hidden></p>
+    <input class="box" id="code" name="code" required autocomplete="off" autocapitalize="off" aria-describedby="code-hint code-error">
+  </div>
+
+  <h3>About you</h3>
+  <div class="field">
+    <label for="unit">Unit number *</label>
+    <p class="error" id="unit-error" hidden></p>
+    <input class="box short" id="unit" name="unit" required maxlength="20" aria-describedby="unit-error">
+  </div>
+  <div class="field">
+    <label for="name">Your name *</label>
+    <p class="error" id="name-error" hidden></p>
+    <input class="box" id="name" name="name" required maxlength="100" autocomplete="name" aria-describedby="name-error">
+  </div>
+  <div class="field">
+    <label for="phone">Phone</label>
+    <p class="hint" id="phone-hint">Give an email or a phone number, or both.</p>
+    <p class="error" id="phone-error" hidden></p>
+    <input class="box" id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel" aria-describedby="phone-hint phone-error">
+  </div>
+  <div class="field">
+    <label for="email">Email</label>
+    <p class="error" id="email-error" hidden></p>
+    <input class="box" id="email" name="email" type="email" maxlength="150" autocomplete="email" aria-describedby="email-error">
+  </div>
+
+  <h3>About the problem or request</h3>
+  <fieldset class="field">
+    <legend>Category *</legend>
+    <p class="error" id="category-error" hidden></p>
+    <div class="choices" id="choices"></div>
+  </fieldset>
+  <div id="booking" hidden>
+    <fieldset class="field">
+      <legend>Reason *</legend>
+      <p class="error" id="reason-error" hidden></p>
+      <div class="choices" id="reasons"></div>
+    </fieldset>
+    <div class="field">
+      <label for="date">Date *</label>
+      <p class="error" id="date-error" hidden></p>
+      <input class="box short" id="date" name="date" type="date" required aria-describedby="date-error taken">
+      <p class="hint" id="taken"></p>
+    </div>
+    <div class="field">
+      <label for="start">Start time *</label>
+      <p class="error" id="start-error" hidden></p>
+      <select class="box short" id="start" name="start" required aria-describedby="start-error"><option value="">Choose a time</option></select>
+    </div>
+    <fieldset class="field">
+      <legend>How long? *</legend>
+      <p class="hint">Up to 4 hours. It must be approved first.</p>
+      <p class="error" id="hours-error" hidden></p>
+      <div class="choices" id="hours"></div>
+    </fieldset>
+  </div>
+  <div class="field" id="where">
+    <label for="location">Where is it? *</label>
+    <p class="hint" id="location-hint">For example: my kitchen, 3rd floor hallway</p>
+    <p class="error" id="location-error" hidden></p>
+    <input class="box" id="location" name="location" required maxlength="150" aria-describedby="location-hint location-error">
+  </div>
+  <div class="field">
+    <label for="description" id="description-label">What is happening? *</label>
+    <p class="error" id="description-error" hidden></p>
+    <textarea class="box" id="description" name="description" rows="5" required maxlength="3000" aria-describedby="description-error"></textarea>
+  </div>
+  <fieldset class="field" id="visit" hidden>
+    <legend>When can someone come in?</legend>
+    <p class="hint">Optional. We will confirm the time with you.</p>
+    <p class="error" id="visitDate-error" hidden></p>
+    <div class="pair">
+      <input class="box" id="visitDate" name="visitDate" type="date" aria-label="Date" aria-describedby="visitDate-error">
+      <select class="box" id="visitTime" name="visitTime" aria-label="Time of day"></select>
+    </div>
+  </fieldset>
+  <div class="field" id="attach">
+    <label for="files">Photos or short videos</label>
+    <p class="hint" id="files-hint">Up to 6 files, 25 MB in total. Keep videos to a few seconds.</p>
+    <input id="files" type="file" multiple accept="image/*,video/*" aria-describedby="files-hint"><label for="files" class="button quiet pick">Choose photos or videos</label>
+    <p id="chosen"></p>
+  </div>
+
+  <p class="private">Your information is collected by the building's board to handle this report, and is shared with the property manager.
+    It is stored with Google, which may keep it outside Canada. For questions, or to see our privacy practices, contact the board
+    at <a href="mailto:hkpboard@gmail.com">hkpboard@gmail.com</a>.</p>
+  <button class="button send">Send</button>
+  <p id="message" role="alert"></p>
+</form>
+</div>
+
 <script>
-// The pages and the data come from the board's Google account. "omit" leaves out the visitor's own Google sign-in,
-// which otherwise makes Google show "Sorry, unable to open the file" to people with several accounts.
+var PUBLIC = recall('localStorage', 'public'), events = PUBLIC ? PUBLIC.events : [], loading = 'Loading...';
+var form = document.getElementById('form'), message = document.getElementById('message'), button = form.querySelector('.send');
+function choice(box, name, value, words) {
+  var label = document.createElement('label'), input = document.createElement('input'), text = document.createElement('span');
+  input.type = 'radio'; input.name = name; input.value = value; input.required = true;
+  text.textContent = words || value;
+  label.append(input, text);
+  document.getElementById(box).appendChild(label);
+}
+DATA.categories.forEach(function (c) { choice('choices', 'category', c, c === DATA.booking && 'Book the elevator'); });
+DATA.reasons.forEach(function (c) { choice('reasons', 'reason', c); });
+for (var n = 1; n <= DATA.maxHours; n++) choice('hours', 'hours', n, n + (n === 1 ? ' hour' : ' hours'));
+for (var h = 0; h < 24; h++) form.start.add(new Option('', ('0' + h).slice(-2) + ':00'));
+DATA.visitTimes.forEach(function (t) { form.visitTime.add(new Option(t, t)); });
+form.date.min = form.visitDate.min = DATA.today;
+
+// Shows only the questions that fit the chosen category.
+function fitCategory() {
+  var c = form.elements.category.value, booking = c === DATA.booking;
+  document.getElementById('booking').hidden = !booking;
+  document.getElementById('where').hidden = document.getElementById('attach').hidden = booking;
+  document.getElementById('visit').hidden = DATA.repairs.indexOf(c) < 0;
+  document.getElementById('description-label').textContent = booking ? 'Anything else we should know?' : 'What is happening? *';
+  form.description.required = !booking;
+}
+function showTaken() {
+  var taken = events.filter(function (e) { return e.category === 'Elevator' && e.date === form.date.value; });
+  document.getElementById('taken').replaceChildren(...(taken.length ? ['Already booked that day:', ' ' + taken.map(rangeText).join(', ')] : []));
+}
+
+// The calendar: a month on computers, a list on phones.
+// It opens on the month of the next item, so it is not empty at the end of a month.
+var coming, month, turned = false, allDates = false;
+function useEvents() {
+  coming = events.filter(function (e) { return e.date >= DATA.today; });
+  if (!turned) month = (coming.length ? coming[0].date : DATA.today).slice(0, 7);
+}
+useEvents();
+function make(tag, text, className) {
+  var e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (className) e.className = className;
+  return e;
+}
+function turn(by) {
+  turned = true;
+  var d = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)) - 1 + by, 1));
+  month = d.toISOString().slice(0, 7);
+  drawCalendar();
+}
+function drawCalendar() {
+  var el = function (id) { return document.getElementById(id); }, locale = LOCALES[lang];
+  var first = new Date(month + '-01T12:00'), y = first.getFullYear(), m = first.getMonth(), last = new Date(y, m + 1, 0).getDate();
+  el('monthName').textContent = first.toLocaleDateString(locale, { year: 'numeric', month: 'long' });
+  el('back').disabled = month <= DATA.today.slice(0, 7);
+  el('back').setAttribute('aria-label', T('Previous month'));
+  el('next').setAttribute('aria-label', T('Next month'));
+  el('days').replaceChildren();
+  // 3 January 2027 is a Sunday
+  for (var i = 0; i < 7; i++) el('days').append(make('th', new Date(2027, 0, 3 + i, 12).toLocaleDateString(locale, { weekday: 'short' })));
+  el('weeks').replaceChildren();
+  for (var n = 1 - first.getDay(), row; n <= last; n++) {
+    if (!row || row.children.length === 7) { row = make('tr'); el('weeks').append(row); }
+    var cell = make('td');
+    row.append(cell);
+    if (n < 1) { cell.className = 'off'; continue; }
+    var date = month + '-' + ('0' + n).slice(-2);
+    if (date === DATA.today) cell.className = 'today';
+    cell.append(make('span', String(n)));
+    events.forEach(function (e) {
+      if (e.date !== date) return;
+      var chip = make('div', '', 'chip'), title = make('b', e.title), time = make('div', rangeText(e).replace(/ (AM|PM)/g, '\u00a0$1'));
+      title.translate = e.title === 'Elevator booked';
+      chip.style.borderLeftColor = EVENT_COLORS[e.category];
+      if (/^[ -~]*$/.test(e.title)) title.lang = 'en';
+      chip.append(title, time);
+      if (e.place) { var place = make('div', e.place); place.translate = false; chip.append(place); }
+      cell.append(chip);
+    });
+  }
+  while (row.children.length < 7) row.append(make('td', '', 'off'));
+
+  el('soon').replaceChildren(...(allDates ? coming : coming.slice(0, 5)).map(eventItem));
+  el('loading').textContent = coming.length && loading === 'Loading...' ? '' : loading;
+  if (!coming.length) el('soon').append(make('li', loading || 'Nothing on the calendar yet.'));
+  var more = document.querySelector('.soon .button');
+  if (more) more.hidden = allDates || coming.length <= 5;
+}
+document.getElementById('back').onclick = function () { turn(-1); };
+document.getElementById('next').onclick = function () { turn(1); };
+DATA.eventCategories.forEach(function (c) {
+  var li = make('li'), swatch = make('i');
+  swatch.style.background = EVENT_COLORS[c];
+  li.append(swatch, c);
+  document.getElementById('legend').append(li);
+});
 (function () {
-  var PORTAL = 'https://script.google.com/macros/s/AKfycby3jR8Q3s4dt_ZpjnALmC379OGnDFYxb1j0kDQDLuereeyfR25sItifVgkMLuDI2yiK/exec';
-
-  function ask(url, options) {
-    return fetch(url, Object.assign({ credentials: 'omit', cache: 'no-store' }, options)).then(function (r) { return r.json(); });
-  }
-
-  // Stands in for google.script.run, which only exists on Google's own address.
-  function run(done, failed) {
-    return new Proxy({}, { get: function (_, name) {
-      if (name === 'withSuccessHandler') return function (f) { return run(f, failed); };
-      if (name === 'withFailureHandler') return function (f) { return run(done, f); };
-      return function () {
-        ask(PORTAL, { method: 'POST', body: JSON.stringify({ f: name, a: Array.from(arguments) }) }).then(function (r) {
-          if (r.e !== undefined) failed(new Error(r.e)); else done(r.v);
-        }, function () { failed(new Error('Could not connect. Check your internet connection and try again.')); });
-      };
-    } });
-  }
-  window.google = { script: { run: run(function () {}, function () {}) } };
-
-  var query = new URLSearchParams(location.search);
-  query.set('github', '1');
-  ask(PORTAL + '?' + query).then(function (page) {
-    var title = document.createElement('title');
-    title.textContent = page.title;
-    var head = '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' + title.outerHTML;
-    document.open();
-    document.write(page.html.replace('<head>', function () { return head; }));
-    document.close();
-  }).catch(function (err) {
-    console.error(err);
-    document.getElementById('loading').innerHTML = 'The page could not be loaded. Please refresh to try again.<br>未能載入頁面，請重新整理再試。<br>无法加载页面，请刷新重试。';
-  });
+  var more = make('button', 'Show all dates', 'button quiet');
+  more.type = 'button';
+  more.onclick = function () { allDates = true; drawCalendar(); };
+  document.querySelector('.soon').append(more);
 })();
+function drawDates() {
+  drawCalendar();
+  Array.from(form.start.options).forEach(function (o) { if (o.value) o.textContent = clockText(o.value); });
+  form.visitDate.setAttribute('aria-label', T('Date'));
+  form.visitTime.setAttribute('aria-label', T('Time of day'));
+  showTaken();
+}
+document.addEventListener('langchange', drawDates);
+function showPhone(phone) {
+  var a = document.getElementById('emergencyPhone');
+  a.textContent = phone;
+  a.href = 'tel:' + phone.replace(/[^+\d]/g, '');
+  a.hidden = a.nextElementSibling.hidden = !phone;
+}
+if (PUBLIC) showPhone(PUBLIC.emergencyPhone);
+drawDates();
+// The page is already showing; this brings in the calendar and emergency phone from the Sheet.
+ask('getPublic').then(function (p) {
+  remember('localStorage', 'public', p);
+  events = p.events;
+  loading = '';
+  useEvents();
+  showPhone(p.emergencyPhone);
+}, function () { loading = 'The calendar could not be loaded. Please refresh the page.'; }).then(drawDates);
+
+document.querySelector('.start').onclick = function () {
+  if (form.hidden) { // a report was just sent, so start a new one
+    form.reset();
+    document.getElementById('chosen').textContent = '';
+    fitCategory();
+    showTaken();
+    show('');
+    button.disabled = false;
+    document.getElementById('done').hidden = true;
+    form.hidden = false;
+  }
+  form.scrollIntoView(); form.code.focus({ preventScroll: true });
+};
+
+function show(text, isError) { message.textContent = text; message.className = isError ? 'error' : ''; }
+
+// Shrinks photos on the phone so uploads are quick and use little storage. Falls back to the original.
+function shrink(file) {
+  return new Promise(function (resolve) {
+    if (file.type.indexOf('image/') !== 0) return resolve(file);
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+    img.onload = function () {
+      var scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      var g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(function (b) { resolve(b || file); }, 'image/jpeg', 0.8);
+    };
+    img.src = url;
+  });
+}
+
+function encode(blob) {
+  return new Promise(function (resolve, reject) {
+    var r = new FileReader();
+    r.onload = function () { resolve({ type: blob.type, data: r.result.slice(r.result.indexOf(',') + 1) }); };
+    r.onerror = function () { reject(new Error('A file could not be read. Please choose it again.')); };
+    r.readAsDataURL(blob);
+  });
+}
+
+async function readFiles() {
+  var picked = Array.from(document.getElementById('files').files), blobs = [], total = 0;
+  if (picked.length > DATA.maxFiles) throw new Error('Please attach at most ' + DATA.maxFiles + ' files.');
+  for (var f of picked) {
+    var b = await shrink(f);
+    if (!Object.prototype.hasOwnProperty.call(DATA.types, b.type)) throw new Error('One of the files is not a supported photo or video.');
+    total += b.size;
+    blobs.push(b);
+  }
+  if (total > DATA.maxBytes) throw new Error('The photos/videos are too large. The limit is 25 MB in total. Try a shorter video.');
+  var out = [];
+  for (var x of blobs) out.push(await encode(x));
+  return out;
+}
+
+document.getElementById('files').onchange = function () {
+  var names = document.createElement('span');
+  names.translate = false;
+  names.textContent = Array.from(this.files).map(function (f) { return f.name; }).join(', ');
+  document.getElementById('chosen').replaceChildren(...(this.files.length ? ['Files chosen:', ' ' + this.files.length, document.createElement('br'), names] : []));
+};
+
+// Shows a message beside one field; an empty message clears it.
+function mark(name, text) {
+  var p = document.getElementById(name + '-error'), input = form.elements[name];
+  p.textContent = text;
+  p.hidden = !text;
+  if (input.setAttribute) input.setAttribute('aria-invalid', !!text);
+}
+var FIELDS = ['code', 'unit', 'name', 'phone', 'email', 'category', 'reason', 'date', 'start', 'hours', 'location', 'description', 'visitDate'];
+var CHOOSE = { category: 'Please choose a category.', reason: 'Please choose a reason.', date: 'Please choose a date.', start: 'Please choose a start time.', hours: 'Please choose how long.' };
+// The first box of a field, also for a group of choices, and whether its question is showing.
+function box(name) { return form.querySelector('[name=' + name + ']'); }
+function asked(name) { return !box(name).closest('[hidden]'); }
+form.addEventListener('input', function (e) {
+  if (e.target.name === 'category') fitCategory();
+  if (e.target.name === 'date') showTaken();
+  if (e.target.name === 'start' || e.target.name === 'hours') mark('date', '');
+  if (FIELDS.indexOf(e.target.name) < 0) return;
+  mark(e.target.name, '');
+  if (e.target.name === 'email') mark('phone', '');
+  if (!form.querySelector('.field .error:not([hidden])')) show('');
+});
+
+// Marks every field that needs fixing and returns the messages, first one first.
+function check() {
+  var found = [];
+  FIELDS.forEach(function (n) {
+    var f = form.elements[n], text = '';
+    if (!asked(n)) return mark(n, '');
+    if (n === 'email' && f.validity.typeMismatch) text = 'That email address does not look right.';
+    else if (n === 'phone' && !f.value.trim() && !form.email.value.trim()) text = 'Please give an email or a phone number.';
+    else if (CHOOSE[n] && !f.value) text = CHOOSE[n];
+    else if ((n === 'date' || n === 'visitDate') && f.value && f.value < DATA.today) text = 'That date has already passed.';
+    else if (f.required && !f.value.trim()) text = 'Please fill this in.';
+    mark(n, text);
+    if (text) found.push([n, text]);
+  });
+  return found;
+}
+function goTo(name) {
+  var input = box(name);
+  input.focus({ preventScroll: true });
+  input.closest('.field').scrollIntoView({ block: 'center' });
+}
+
+form.addEventListener('submit', async function (e) {
+  e.preventDefault();
+  if (button.disabled) return;
+  var fail = function (err) {
+    var text = String(err.message || err).replace(/^Error: /, '');
+    button.disabled = false;
+    show(text, true);
+    if (/access code/.test(text)) { mark('code', text); goTo('code'); }
+    if (/already booked|already passed|midnight/.test(text)) {
+      var field = form.elements.category.value === DATA.booking ? 'date' : 'visitDate';
+      mark(field, text); goTo(field);
+    }
+  };
+  var found = check();
+  if (found.length) {
+    show(found.length === 1 && found[0][1] !== 'Please fill this in.' ? found[0][1] : 'Please fill in all the required boxes.', true);
+    return goTo(found[0][0]);
+  }
+  button.disabled = true;
+  show('Sending, please keep this page open...');
+  try {
+    var booking = form.elements.category.value === DATA.booking, d = { files: booking ? [] : await readFiles() };
+    FIELDS.concat('visitTime').forEach(function (n) { if (asked(n)) d[n] = form.elements[n].value; });
+    ask('submitReport', d).then(function (r) {
+      var done = document.getElementById('done');
+      done.innerHTML = (booking ? '<h2>Request received</h2><p>The elevator is not booked yet. We will contact you with the answer.</p>' : '<h2>Report received</h2>') +
+        '<p>Your ticket number is <b></b></p><p>Please keep it for your records.</p>';
+      done.querySelector('b').textContent = r.ticket;
+      if (!r.filesSaved) done.insertAdjacentHTML('beforeend', '<p class="error">Your photos/videos could not be saved. Please email them to the board.</p>');
+      done.hidden = false; form.hidden = true;
+      done.focus({ preventScroll: true });
+      done.scrollIntoView({ block: 'center' });
+    }).catch(fail);
+  } catch (err) { fail(err); }
+});
 </script>
 </body>
 </html>

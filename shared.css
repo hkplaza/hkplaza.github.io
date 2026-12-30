@@ -1,0 +1,33 @@
+  /* Shared by all pages. Spacing is in steps of 8px. */
+  :root { --red: #961818; --red-dark: #741010; --gold: #cda452; --cream: #f0e2c4; --ink: #1f1a17; --soft: #4a423d; --line: #857a73; --error: #b00020; --chinese: "PingFang HK", "Microsoft JhengHei", "Noto Sans TC"; }
+  html[lang="zh-Hans-CN"] { --chinese: "PingFang SC", "Microsoft YaHei", "Noto Sans SC"; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: #fff; font: 18px/1.5 Verdana, var(--chinese), sans-serif; }
+  h1, h2, h3, p, ol, dl, dd, fieldset { margin: 0; padding: 0; }
+  h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
+  h1 { font-size: 30px; }
+  h2 { font-size: 26px; }
+  h3 { font-size: 22px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  a { color: var(--red); }
+  :focus-visible { outline: 3px solid #1a5fb4; outline-offset: 3px; }
+  .on-dark :focus-visible { outline-color: #fff; }
+  .bar { background: var(--red); color: #fff; border-bottom: 8px solid var(--gold); padding: 16px 0; }
+  .bar .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between; font-weight: bold; }
+  #lang { display: flex; gap: 8px; justify-content: flex-end; }
+  #lang button { font: inherit; font-weight: normal; min-height: 48px; min-width: 88px; padding: 0 16px; background: transparent; color: #fff; border: 2px solid var(--cream); cursor: pointer; }
+  #lang button:hover { background: var(--red-dark); }
+  #lang button[aria-pressed="true"] { background: var(--cream); color: var(--red); font-weight: bold; }
+  @media (max-width: 480px) { .bar { font-size: 18px; } .bar .wrap { column-gap: 12px; } .bar #lang button { min-width: 64px; padding: 0 10px; } }
+  .button { font: inherit; font-weight: bold; min-height: 56px; padding: 8px 24px; background: var(--red); color: #fff; border: 2px solid var(--red); cursor: pointer; }
+  .button:hover { background: var(--red-dark); border-color: var(--red-dark); }
+  .button.quiet { background: #fff; color: var(--red); }
+  .button.quiet:hover { background: var(--cream); }
+  .button.quiet:disabled { background: #fff; border-color: #cfc7c0; color: #8a817a; }
+  .button:disabled:not(.quiet) { background: var(--soft); border-color: var(--soft); color: #fff; cursor: wait; }
+  .box { display: block; width: 100%; font: inherit; min-height: 56px; padding: 12px 16px; border: 2px solid var(--line); border-radius: 0; background: #fff; color: var(--ink); }
+  .error { color: var(--error); font-weight: bold; }
+  input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; min-width: 0; text-align: left; }
+  ::-webkit-calendar-picker-indicator { width: 28px; height: 28px; cursor: pointer; }
+  .item { border-left: 12px solid; padding: 4px 0 4px 16px; overflow-wrap: anywhere; }
+  .item b { display: block; font-size: 1.1em; }

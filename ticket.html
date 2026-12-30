@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hong Kong Plaza Community Portal</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="stylesheet" href="shared.css?v=15">
+<style>
+  body { font-size: 20px; }
+  .bar .wrap, main.wrap { max-width: 1360px; }
+  main.wrap { padding-top: 40px; padding-bottom: 72px; }
+  h1 { margin-bottom: 24px; }
+  h2 { font-size: 24px; margin: 40px 0 16px; padding-top: 24px; border-top: 2px solid var(--red); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; }
+  dt { color: var(--soft); }
+  dd { overflow-wrap: anywhere; }
+  #status { font-weight: bold; }
+  .pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  #files > div { margin-top: 24px; }
+  img, video { display: block; max-width: 100%; max-height: 560px; margin-bottom: 8px; }
+  #files a { display: inline-flex; gap: 6px; align-items: center; min-height: 48px; }
+  label { display: block; font-weight: bold; }
+  #note { margin-top: 8px; }
+  #buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+  #buttons .button { padding: 8px; }
+  #buttons.two { grid-template-columns: 1fr 1fr; }
+  #buttons .wide { grid-column: 1 / -1; }
+  .hint { font-size: 18px; color: var(--soft); }
+  #hint:empty { display: none; }
+  #message:not(:empty) { margin-top: 16px; font-weight: bold; }
+  .back:not([hidden]) { display: inline-flex; align-items: center; margin-bottom: 32px; text-decoration: none; }
+  #ticket > .back { margin: 40px 0 0; }
+  /* Computer: details on the left, update and history on the right */
+  @media (min-width: 960px) {
+    .columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; }
+    .columns > div:last-child h2:first-child { margin-top: 0; padding-top: 0; border: 0; }
+    #ticket > .back { display: none; }
+  }
+  @media (max-width: 480px) { #buttons, #buttons.two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="bar on-dark"><div class="wrap"><span>Hong Kong Plaza</span><div id="lang" translate="no"><button type="button" data-lang="en">English</button><button type="button" data-lang="zh">繁體</button><button type="button" data-lang="cn">简体</button></div>
+<script src="shared.js?v=15"></script></div></div>
+<main class="wrap">
+<a class="button quiet back" hidden>Back to all tickets</a>
+<p id="message" role="alert">Loading...</p>
+<div id="ticket" hidden>
+  <h1 id="title"></h1>
+  <div class="columns"><div>
+  <dl id="details"></dl>
+  <h2 id="reported">What was reported</h2>
+  <p class="pre" id="description" translate="no"></p>
+  <div id="files"></div>
+  </div><div>
+  <h2>Update this ticket</h2>
+  <label for="note">Note (optional)</label>
+  <p class="hint" id="hint"></p>
+  <textarea class="box" id="note" rows="3" maxlength="1000"></textarea>
+  <div id="buttons"></div>
+  <h2>History</h2>
+  <p class="pre" id="log" translate="no"></p>
+  </div></div>
+  <a class="button quiet back" hidden>Back to all tickets</a>
+</div>
+</main>
+<script>
+function el(id) { return document.getElementById(id); }
+document.querySelectorAll('.back').forEach(function (a) {
+  a.hidden = !DATA.code;
+  a.href = 'manager.html?m=' + encodeURIComponent(DATA.code);
+});
+function fail(err) { busy(false); el('message').className = 'error'; el('message').textContent = String(err.message || err).replace(/^Error: /, ''); }
+function busy(on) { document.querySelectorAll('#buttons button').forEach(function (b) { b.disabled = on; }); }
+
+function render(t) {
+  el('ticket').hidden = false;
+  el('title').replaceChildren(t.Ticket + ': ', t.Category);
+  el('details').replaceChildren();
+  [['Status', t.Status], ['Unit', t.Unit], [t.booking ? 'Reason' : 'Location', t.Location], ['Requested time', t.when && ' '], ['Reported', t.Created], ['By', t.Name], ['Phone', t.Phone], ['Email', t.Email]].forEach(function (d) {
+    if (!d[1]) return;
+    var name = document.createElement('dt'), value = document.createElement('dd');
+    name.textContent = d[0];
+    value.textContent = d[1];
+    if (d[0] === 'Status') value.id = 'status'; else if (d[0] === 'Requested time') value.id = 'when'; else if (d[0] !== 'Reason') value.translate = false;
+    el('details').append(name, value);
+  });
+  // A booking without extra details has "-" here.
+  el('reported').hidden = el('description').hidden = t.Description === '-';
+  el('description').textContent = t.Description;
+  showButtons(t.Status === 'Done', t.booking);
+  logText = t.Log;
+  when = t.when;
+  showHistory();
+}
+
+var logText = '', when = null;
+function showHistory() {
+  if (when) el('when').textContent = dateText(when.date) + ', ' + rangeText(when);
+  el('log').textContent = lang === 'en' ? logText || 'No updates yet.' : logText
+    .replace(/^(\S+ \S+ )(Board|Property manager): (Received|Scheduled|Done|Reopened|Approved|Declined|Forwarded to property manager)/gm, function (m, time, who, what) { return time + T(who) + '：' + T(what); })
+    .replace(/^(\S+ \S+ )(Board note|Property manager note)/gm, function (m, time, who) { return time + T(who); }) || T('No updates yet.');
+}
+document.addEventListener('langchange', showHistory);
+
+function showFile(f, box) {
+  box.textContent = 'Loading...';
+  ask('getTicketFile', DATA.key, f.id).then(function (b64) {
+    var raw = atob(b64), bytes = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    var url = URL.createObjectURL(new Blob([bytes], { type: f.type })), video = f.type.indexOf('video/') === 0;
+    var media = document.createElement(video ? 'video' : 'img'), a = document.createElement('a');
+    if (video) media.controls = true; else media.alt = f.name;
+    media.src = url;
+    a.href = url; a.download = f.name; a.append('Download', ' ' + f.name);
+    box.replaceChildren(media, a);
+  }).catch(function () { box.replaceChildren('This file could not be loaded:', ' ' + f.name); });
+}
+
+// A closed ticket can only be reopened or given a note.
+function showButtons(closed, booking) {
+  el('buttons').replaceChildren();
+  el('buttons').className = booking ? 'two' : '';
+  // Only the board's own view can forward.
+  var forward = DATA.code && !closed ? ['Forward'] : [], hints = [];
+  if (booking) hints.push(closed ? 'Reopening takes the booking off the calendar.' : 'If you approve or decline, the resident gets this note by email.', ' ');
+  if (forward.length) hints.push('If you forward it, the property manager gets this note too.');
+  el('hint').replaceChildren(...hints);
+  forward.concat(closed ? ['Reopen', ''] : booking ? ['Approve', 'Decline', ''] : DATA.statuses.concat('')).forEach(function (status) {
+    var b = document.createElement('button');
+    b.className = 'button' + (closed || !status || status === 'Forward' ? ' wide' : '') + (status ? '' : ' quiet');
+    b.textContent = { Forward: 'Forward to property manager', Done: 'Close ticket', Reopen: 'Reopen ticket', Approve: 'Approve booking', Decline: 'Decline booking', '': 'Add note only' }[status] || status;
+    b.onclick = function () {
+      busy(true);
+      el('message').className = ''; el('message').textContent = 'Saving...';
+      var note = el('note').value;
+      (status === 'Forward' ? ask('forwardTicket', DATA.code, DATA.key, note) : ask('updateTicket', DATA.key, status, note, DATA.code)).then(function (t) {
+        el('note').value = ''; render(t);
+        el('message').textContent = status === 'Forward' ? 'Forwarded to the property manager.' : t.told ? 'Saved.' : 'Saved. The resident was not emailed, so please phone them.';
+      }).catch(fail);
+    };
+    el('buttons').appendChild(b);
+  });
+}
+
+ask('getTicket', DATA.key).then(function (t) {
+  el('message').textContent = '';
+  el('buttons').after(el('message')); // so "Saved" shows next to the buttons
+  render(t);
+  t.files.forEach(function (f) { var box = document.createElement('div'); el('files').appendChild(box); showFile(f, box); });
+}).catch(fail);
+</script>
+</body>
+</html>

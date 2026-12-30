@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hong Kong Plaza Community Portal</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="stylesheet" href="shared.css?v=15">
+<style>
+  body { font-size: 20px; }
+  .bar .wrap, main.wrap { max-width: 1360px; }
+  main.wrap { padding-top: 40px; padding-bottom: 72px; }
+  h2, summary { font-size: 26px; font-weight: bold; margin-top: 48px; }
+  summary { cursor: pointer; min-height: 48px; padding: 8px 0; }
+  h3 { margin-top: 40px; }
+  .hint { margin-top: 8px; }
+  #message:not(:empty) { margin-top: 24px; }
+
+  #stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 24px; }
+  #stats div { display: flex; flex-direction: column; border-top: 4px solid var(--ink); padding-top: 8px; }
+  #stats dd { order: -1; font-size: 44px; font-weight: bold; line-height: 1.2; }
+  #stats dt { font-size: 18px; line-height: 1.35; }
+
+  #chart { display: grid; grid-template-columns: max-content 1fr; gap: 12px 16px; align-items: center; margin: 16px 0 0; padding: 0; list-style: none; }
+  #chart li { display: contents; }
+  .track { display: flex; align-items: center; gap: 12px; font-weight: bold; }
+  .fill { height: 24px; min-width: 6px; border-radius: 0 4px 4px 0; }
+
+  a.ticket { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 16px 16px 16px 20px; margin-top: 12px; border: 2px solid var(--line); border-left: 12px solid; color: var(--ink); text-decoration: none; }
+  a.ticket:hover { background: #fbf6ea; }
+  .ticket > * { min-width: 0; overflow-wrap: anywhere; }
+  .what, .state { font-weight: bold; }
+  .state { text-align: right; }
+  .where { grid-column: 1 / -1; }
+  .small:last-child { text-align: right; }
+  .head { display: none; }
+  .title { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; justify-content: space-between; }
+
+  #calendar { margin-top: 64px; padding-top: 0; border-top: 2px solid var(--red); }
+  #calendar h2 { margin-top: 32px; }
+  #calendar h3 { margin-top: 24px; }
+  #calendar form { max-width: 520px; }
+  #calendar label { display: block; margin-top: 20px; font-weight: bold; }
+  #calendar .box { margin-top: 8px; }
+  .times { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  #calendar .tick { display: flex; gap: 16px; align-items: center; min-height: 48px; cursor: pointer; }
+  .tick input { width: 28px; height: 28px; margin: 0; accent-color: var(--red); flex: none; }
+  .small-print { font-size: 18px; color: var(--soft); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  #coming { list-style: none; margin: 0; padding: 0; }
+  #coming li { margin-top: 24px; }
+  #coming .buttons { margin-top: 12px; }
+  #coming .button { min-height: 48px; padding: 4px 20px; }
+  @media (max-width: 480px) { .times { grid-template-columns: 1fr; } }
+  @media (min-width: 960px) { .halves { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 64px; } }
+  /* Computer: tickets become table rows */
+  @media (min-width: 840px) {
+    .head, a.ticket { display: grid; grid-template-columns: 96px 180px 64px minmax(0, 1fr) 116px 112px; gap: 16px; align-items: center; font-size: 18px; }
+    .head { margin-top: 16px; padding: 0 18px 8px 32px; font-weight: bold; color: var(--soft); }
+    a.ticket { min-height: 64px; padding: 12px 16px 12px 20px; margin-top: -2px; }
+    .where { display: contents; }
+    .phone { display: none; }
+    .number { order: -1; }
+    .state, .small:last-child { order: 1; text-align: left; }
+  }
+  /* Wide screen: chart beside the tickets */
+  @media (min-width: 1200px) {
+    #lists:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 40px; }
+    .top { grid-column: 1 / -1; }
+    .categories { grid-column: 2; grid-row: 2; align-self: start; }
+    .tickets { grid-column: 1; grid-row: 2; }
+    .categories h3 { margin-top: 48px; }
+    #chart { grid-template-columns: 1fr; gap: 4px; }
+    #chart .track { margin-bottom: 12px; }
+  }
+  @media (max-width: 640px) {
+    #stats { grid-template-columns: 1fr 1fr; gap: 24px 16px; }
+    #chart { grid-template-columns: 1fr; gap: 4px; }
+    #chart .track { margin-bottom: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="bar on-dark"><div class="wrap"><span>Hong Kong Plaza</span><div id="lang" translate="no"><button type="button" data-lang="en">English</button><button type="button" data-lang="zh">繁體</button><button type="button" data-lang="cn">简体</button></div>
+<script src="shared.js?v=15"></script></div></div>
+<main class="wrap">
+<div class="title"><h1>All tickets</h1><button type="button" class="button quiet" id="toCalendar">Calendar</button></div>
+<p id="message" role="alert">Loading...</p>
+<div id="lists" hidden>
+  <section class="top">
+  <h2>Summary</h2>
+  <dl id="stats"></dl>
+  </section>
+  <section class="categories">
+  <h3>Tickets this year by category</h3>
+  <ul id="chart"></ul>
+  </section>
+  <section class="tickets">
+  <h2>Open (<span id="openCount"></span>)</h2>
+  <p class="hint">Tap a ticket to see it, add a note or close it.</p>
+  <div class="head" aria-hidden="true"><span>Ticket</span><span>Category</span><span>Unit</span><span>Location</span><span>Status</span><span>Reported</span></div>
+  <div id="open"></div>
+  <details>
+    <summary>Closed (<span id="closedCount"></span>)</summary>
+    <div id="closed"></div>
+  </details>
+  </section>
+</div>
+<section id="calendar" hidden>
+  <h2>Calendar</h2>
+  <div class="halves">
+  <form id="event" novalidate>
+    <h3 id="eventHeading">Add to calendar</h3>
+    <label for="title">Title *</label>
+    <input class="box" id="title" name="title" maxlength="100">
+    <label for="category">Category *</label>
+    <select class="box" id="category" name="category"></select>
+    <label for="date">Date *</label>
+    <input class="box" id="date" name="date" type="date">
+    <div class="times">
+      <div><label for="start">Start time</label><input class="box" id="start" name="start" type="time" aria-describedby="allDay"></div>
+      <div><label for="end">End time</label><input class="box" id="end" name="end" type="time" aria-describedby="allDay"></div>
+    </div>
+    <p class="hint small-print" id="allDay">Leave both times empty if it lasts all day.</p>
+    <label for="place">Place (optional)</label>
+    <input class="box" id="place" name="place" maxlength="100">
+    <label class="tick"><input type="checkbox" name="show" aria-describedby="public" checked><span>Show to residents</span></label>
+    <p class="small-print" id="public">Tick this for public notices. If not ticked, only the property manager and the board can see it.</p>
+    <div class="buttons"><button class="button" id="save">Add to calendar</button><button type="button" class="button quiet" id="cancel" hidden>Cancel</button></div>
+    <p id="eventMessage" class="hint" role="alert"></p>
+  </form>
+  <div>
+    <h3>Coming up</h3>
+    <ul id="coming"></ul>
+  </div>
+  </div>
+</section>
+</main>
+<script>
+function el(id) { return document.getElementById(id); }
+
+// One fixed colour per category, checked for colour-blind readers. "Other" is grey.
+var COLORS = ['#257de0', '#f2a600', '#6a4ce2', '#00b894', '#8c2f7d', '#ec4647', '#008a17', '#ee7fac', '#a65e00', '#0f6fa8', '#857a73'];
+function known(category) { return DATA.categories.indexOf(category) < 0 ? 'Other' : category; }
+function color(category) { return COLORS[DATA.categories.indexOf(known(category))]; }
+
+function summary(tickets) {
+  var month = DATA.today.slice(0, 7), year = DATA.today.slice(0, 4);
+  el('stats').replaceChildren();
+  el('chart').replaceChildren();
+  var open = tickets.filter(function (t) { return t.status !== 'Done'; });
+  var closed = tickets.filter(function (t) { return t.closed.slice(0, 4) === year && t.days !== null; });
+  var average = closed.reduce(function (sum, t) { return sum + t.days; }, 0) / closed.length;
+  [['Open now', open.length],
+    ['New, not yet received', open.filter(function (t) { return t.status === 'New'; }).length],
+    ['Closed this month', tickets.filter(function (t) { return t.closed.slice(0, 7) === month; }).length],
+    ['Average days to close', closed.length ? Math.round(average * 10) / 10 : '-']
+  ].forEach(function (s) {
+    var box = document.createElement('div'), name = document.createElement('dt'), value = document.createElement('dd');
+    name.textContent = s[0];
+    value.textContent = s[1];
+    box.append(name, value);
+    el('stats').appendChild(box);
+  });
+
+  var counts = DATA.categories.map(function (c) {
+    return tickets.filter(function (t) { return known(t.category) === c && t.created.slice(0, 4) === year; }).length;
+  }), most = Math.max.apply(null, counts);
+  DATA.categories.forEach(function (c, i) {
+    if (!counts[i]) return;
+    var row = document.createElement('li'), name = document.createElement('span'), track = document.createElement('span'), bar = document.createElement('span');
+    name.textContent = c;
+    track.className = 'track';
+    bar.className = 'fill';
+    bar.style.background = color(c);
+    bar.style.width = 'calc((100% - 56px) * ' + counts[i] / most + ')';
+    track.append(bar, String(counts[i]));
+    row.append(name, track);
+    el('chart').appendChild(row);
+  });
+  if (!most) el('chart').textContent = 'No tickets yet this year.';
+}
+
+function fill(id, tickets) {
+  el(id + 'Count').textContent = tickets.length;
+  el(id).replaceChildren();
+  var part = function (name, items) {
+    var e = document.createElement('span');
+    e.className = name;
+    e.append(...items);
+    return e;
+  };
+  var plain = function (s) { var e = part('', [s]); e.translate = false; return e; };
+  tickets.forEach(function (t) {
+    var a = document.createElement('a');
+    a.className = 'ticket';
+    a.style.borderLeftColor = color(t.category);
+    a.href = t.link + '&m=' + encodeURIComponent(DATA.code);
+    a.append(part('what', [t.category]), part('state', [t.status]),
+      part('where', [part('phone', ['Unit', ' ']), plain(t.unit), part('phone', [', ']),
+        t.when ? part('', [part('', [t.location]), part('', [', ']), timeOf(t.when)]) : plain(t.location)]),
+      part('small number', [t.ticket]), part('small', [t.created]));
+    el(id).appendChild(a);
+  });
+}
+
+// Text that has to be written again when the language changes.
+var redraw = [];
+function timeOf(when) {
+  var e = document.createElement('span'), write = function () { e.textContent = dateText(when.date) + ', ' + rangeText(when); };
+  write();
+  redraw.push(write);
+  return e;
+}
+
+/* ---------- Calendar ---------- */
+var itemForm = el('event'), events = [], editing = '';
+DATA.eventCategories.forEach(function (c) { itemForm.category.add(new Option(c, c)); });
+itemForm.date.min = DATA.today;
+el('toCalendar').onclick = function () { el('calendar').scrollIntoView(); };
+
+function drawEvents() {
+  el('coming').replaceChildren(...events.map(function (e) {
+    var li = eventItem(e), seen = document.createElement('div'), buttons = document.createElement('div');
+    seen.className = 'small-print';
+    seen.textContent = e.show ? 'Residents can see this' : 'Only the property manager and the board can see this';
+    li.append(seen);
+    if (e.ticket) { var from = document.createElement('div'); from.className = 'small-print'; from.append('Ticket', ' ' + e.ticket); li.append(from); }
+    if (!e.key) return li;
+    var edit = document.createElement('button'), del = document.createElement('button');
+    edit.type = del.type = 'button';
+    edit.className = del.className = 'button quiet';
+    edit.textContent = 'Edit';
+    del.textContent = 'Delete';
+    edit.onclick = function () { startEdit(e); };
+    del.onclick = function () {
+      if (del.textContent !== T('Tap again to delete')) {
+        del.textContent = 'Tap again to delete';
+        setTimeout(function () { del.textContent = 'Delete'; }, 5000);
+        return;
+      }
+      save('Deleted.', ask('deleteEvent', DATA.code, e.key));
+    };
+    buttons.className = 'buttons';
+    buttons.append(edit, del);
+    li.append(buttons);
+    return li;
+  }));
+  if (!events.length) el('coming').textContent = 'Nothing on the calendar yet.';
+}
+
+function startEdit(e) {
+  editing = e ? e.key : '';
+  itemForm.reset();
+  if (e) {
+    ['title', 'category', 'date', 'start', 'end', 'place'].forEach(function (n) { itemForm.elements[n].value = e[n]; });
+    itemForm.show.checked = e.show;
+  }
+  el('eventHeading').textContent = e ? 'Change this item' : 'Add to calendar';
+  el('save').textContent = e ? 'Save changes' : 'Add to calendar';
+  el('cancel').hidden = !e;
+  say('');
+  if (e) { el('calendar').scrollIntoView(); el('title').focus({ preventScroll: true }); }
+}
+el('cancel').onclick = function () { startEdit(null); };
+
+function say(text, isError) { el('eventMessage').textContent = text; el('eventMessage').className = isError ? 'hint error' : 'hint'; }
+function lock(on) { el('calendar').querySelectorAll('button').forEach(function (b) { b.disabled = on; }); }
+// Runs a calendar change, then shows the new list.
+function save(done, request) {
+  lock(true);
+  say('Saving...');
+  request.then(function (list) {
+    lock(false);
+    events = list;
+    drawEvents();
+    startEdit(null);
+    say(done);
+  }).catch(function (err) {
+    lock(false);
+    say(err.message, true);
+  });
+}
+itemForm.onsubmit = function (e) {
+  e.preventDefault();
+  if (el('save').disabled) return;
+  var d = { key: editing, show: itemForm.show.checked };
+  ['title', 'category', 'date', 'start', 'end', 'place'].forEach(function (n) { d[n] = itemForm.elements[n].value; });
+  save(editing ? 'Saved.' : 'Added.', ask('saveEvent', DATA.code, d));
+};
+document.addEventListener('langchange', function () {
+  redraw.forEach(function (write) { write(); });
+  drawEvents();
+});
+
+/* ---------- Tickets ---------- */
+function show(all) {
+  redraw = [];
+  events = all.events;
+  drawEvents();
+  summary(all.tickets);
+  // Oldest open ticket first, most recently reported closed ticket first.
+  fill('open', all.tickets.filter(function (t) { return t.status !== 'Done'; }));
+  fill('closed', all.tickets.filter(function (t) { return t.status === 'Done'; }).reverse());
+  el('lists').hidden = el('calendar').hidden = false;
+}
+// Coming back to this page shows the last list at once. It is forgotten when the tab is closed.
+var last = recall('sessionStorage', 'manager');
+if (last && last.code === DATA.code) show(last);
+ask('getManager', DATA.code).then(function (all) {
+  all.code = DATA.code;
+  remember('sessionStorage', 'manager', all);
+  show(all);
+  el('message').textContent = '';
+}).catch(function (err) {
+  el('lists').hidden = el('calendar').hidden = true;
+  el('message').className = 'error';
+  el('message').textContent = err.message;
+});
+</script>
+</body>
+</html>
