@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hong Kong Plaza Community Portal</title>
-<link rel="icon" href="logo.png">
+<link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-<link rel="stylesheet" href="shared.css?v=15">
+<link rel="stylesheet" href="shared.css?v=16">
 <script>
 // Links from older emails
 if (/[?&]t=/.test(location.search)) location.replace('ticket.html' + location.search);
@@ -50,20 +50,21 @@ else if (/[?&]m=/.test(location.search)) location.replace('manager.html' + locat
     .legend i { width: 16px; height: 16px; }
     .month table { width: 100%; margin-top: 16px; border-collapse: collapse; table-layout: fixed; }
     .month th { padding: 8px; text-align: left; font-size: 16px; }
-    .month td { height: 88px; padding: 8px; border: 1px solid var(--line); vertical-align: top; }
+    .month td { height: 88px; padding: 8px; border: 1px solid #d6cec8; vertical-align: top; }
     .month td.off { background: #f5f1ea; }
     .month .today > span { display: inline-block; min-width: 32px; padding: 0 6px; background: var(--red); color: #fff; font-weight: bold; text-align: center; }
-    .chip { margin-top: 8px; padding-left: 8px; border-left: 6px solid; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
-    .chip b { display: block; }
+    .chip { margin-top: 8px; padding-left: 8px; border-left: 4px solid; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+    .chip b, .chip div { display: block; text-wrap: balance; }
   }
 
   .main { display: grid; gap: 48px; padding-top: 48px; padding-bottom: 72px; }
   .after ol { padding-left: 32px; margin-top: 16px; }
   .after li { padding: 0 0 8px 4px; text-wrap: pretty; }
   .after .contact { margin-top: 40px; }
-  .after h3 { margin-top: 16px; padding: 0; border: 0; font-size: 18px; }
+  .after h3 { margin-top: 24px; padding: 0; border: 0; font-size: 16px; font-weight: normal; color: var(--soft); }
+  .after h2 + h3 { margin-top: 16px; }
   .after p { overflow-wrap: anywhere; }
-  .after p a { display: inline-flex; align-items: center; min-height: 44px; }
+  .after p a { display: inline-flex; align-items: center; min-height: 44px; font-weight: bold; }
   .after li::marker { font-weight: bold; color: var(--red); }
 
   h3 { margin-top: 48px; padding-top: 24px; border-top: 2px solid var(--red); }
@@ -109,7 +110,7 @@ else if (/[?&]m=/.test(location.search)) location.replace('manager.html' + locat
     .building { height: 456px; }
     .calls { grid-template-columns: max-content 1fr; }
     .calls span { margin: 0; }
-    .main { grid-template-columns: minmax(0, 632px) 315px; column-gap: 45px; }
+    .main { grid-template-columns: minmax(0, 624px) 320px; column-gap: 48px; }
     .after { grid-column: 2; grid-row: 1; align-self: start; position: sticky; top: 32px; }
     .after h2 { font-size: 22px; }
     #form, #done { grid-column: 1; grid-row: 1; }
@@ -136,9 +137,9 @@ else if (/[?&]m=/.test(location.search)) location.replace('manager.html' + locat
     .turn .button { min-height: 48px; min-width: 48px; }
     .legend { gap: 4px 16px; margin-top: 12px; }
     .month table { margin-top: 8px; }
-    .month th { padding: 6px; }
-    .month td { height: 62px; padding: 4px 6px; }
-    .chip { margin-top: 4px; padding-left: 6px; border-left-width: 5px; line-height: 1.25; hyphens: auto; }
+    .month th { padding: 8px 4px; }
+    .month td { height: 64px; padding: 4px; }
+    .chip { margin-top: 4px; padding-left: 8px; line-height: 1.25; hyphens: auto; }
     .main { grid-template-columns: minmax(0, 1fr) var(--calendar); column-gap: 28px; }
     #form, #done { max-width: 800px; }
     .after { max-width: 400px; }
@@ -149,7 +150,7 @@ else if (/[?&]m=/.test(location.search)) location.replace('manager.html' + locat
 <div class="banner">
 <div class="front on-dark"><div class="wrap">
 <div id="lang" translate="no"><button type="button" data-lang="en">English</button><button type="button" data-lang="zh">繁體</button><button type="button" data-lang="cn">简体</button></div>
-<script src="shared.js?v=15"></script>
+<script src="shared.js?v=16"></script>
 <div class="words">
 <svg class="sign" role="img" aria-label="香港花園" xmlns="http://www.w3.org/2000/svg" viewBox="30 29 4230 940"><path fill="#f0e2c4" d="M838 135 732 29C591 79 320 138 105 163L107 180C215 180 333 176 445 168V264H49L57 292H326C261 398 155 509 30 580L37 592C100 571 160 546 215 518V967H233C281 967 331 941 331 929V896H681V964H701C739 964 797 942 798 935V606C818 602 831 593 837 585L724 499L671 559H338L224 513C312 467 388 410 445 345V535H466C527 535 563 510 564 504V348C667 400 789 485 851 557C980 589 984 350 564 322V292H941C955 292 966 287 969 276C924 236 848 177 848 177L782 264H564V158C642 150 714 141 774 132C804 145 827 144 838 135ZM681 587V712H331V587ZM331 868V740H681V868ZM1207 39 1199 46C1232 85 1271 146 1281 201C1381 273 1472 80 1207 39ZM1134 256 1126 262C1160 298 1194 356 1201 408C1296 479 1389 293 1134 256ZM1182 667C1171 667 1138 667 1138 667V687C1160 689 1175 693 1188 703C1211 718 1216 811 1197 916C1205 953 1226 968 1249 968C1295 968 1327 936 1329 886C1332 798 1294 760 1291 707C1290 682 1297 648 1304 617C1312 583 1344 473 1373 373L1380 397H1521C1512 420 1501 444 1489 467C1447 548 1388 624 1314 681L1323 694C1385 666 1440 632 1489 593V849C1489 929 1519 948 1632 948H1764C1967 948 2015 929 2015 879C2015 859 2006 847 1972 834L1968 713H1957C1939 771 1923 814 1911 831C1904 841 1895 844 1880 845C1861 846 1821 846 1775 846H1649C1607 846 1601 842 1601 824V695H1764V742H1782C1815 742 1870 727 1871 721V556C1904 604 1945 644 1994 674C2008 615 2040 577 2082 567L2084 556C1985 530 1881 474 1820 397H2050C2064 397 2075 392 2077 381C2037 343 1969 287 1969 287L1909 369H1859V228H2032C2046 228 2057 223 2060 212C2021 174 1955 120 1955 120L1898 199H1859V80C1885 76 1894 66 1896 52L1747 39V199H1632V80C1658 76 1667 66 1669 51L1525 39V199H1388L1396 228H1525V369H1374L1407 259L1391 256C1232 612 1232 612 1212 647C1200 667 1196 667 1182 667ZM1764 666H1601V544H1764ZM1755 515H1614L1582 503C1608 470 1631 435 1649 397H1797C1807 429 1818 458 1831 486L1803 465ZM1632 369V228H1747V369ZM3076 80 3019 159H2961V73C2980 70 2986 63 2987 53L2843 40V159H2727L2735 188H2843V316H2865C2907 316 2961 297 2961 289V188H3152C3166 188 3177 183 3179 172C3141 134 3076 80 3076 80ZM2613 80 2557 159H2529V72C2548 70 2554 62 2555 52L2412 39V159H2233L2241 188H2412V315H2433C2476 315 2529 296 2529 288V188H2689C2702 188 2713 183 2716 172C2678 134 2613 80 2613 80ZM2857 339 2708 324V832C2708 916 2736 938 2841 938H2945C3117 938 3164 916 3164 866C3164 844 3155 831 3123 817L3119 677H3108C3090 739 3072 794 3061 812C3054 822 3046 825 3033 826C3019 827 2990 827 2956 827H2865C2831 827 2824 821 2824 802V564H3104C3119 564 3129 559 3132 548C3090 507 3017 447 3017 447L2954 536H2824V364C2847 362 2856 352 2857 339ZM2564 523 2512 504C2545 471 2576 433 2605 392C2628 396 2642 387 2647 376L2496 310C2431 462 2323 601 2227 681L2236 692C2297 665 2358 631 2415 589V969H2437C2482 969 2531 947 2533 940V543C2551 539 2561 533 2564 523ZM3680 577V574H3707C3658 631 3586 682 3503 718L3512 733C3559 721 3605 706 3647 688V735C3647 750 3642 758 3611 778L3663 856C3670 852 3678 844 3684 834C3761 789 3833 742 3869 719L3865 706L3740 739V640C3772 621 3800 599 3823 574H3915V593H3932C3945 593 3961 590 3976 586C3959 606 3938 631 3918 652C3883 638 3841 626 3790 617L3783 630C3882 694 3958 774 3984 820C4055 861 4117 752 3962 671C3992 663 4022 654 4041 646C4059 653 4068 651 4074 644L4000 577C4008 574 4013 570 4013 568V460C4027 458 4037 451 4042 445L3950 378L3907 423H3685L3584 383V606H3598C3636 606 3680 585 3680 577ZM3503 718V123H4101V858H3503ZM3870 162 3738 150V238H3555L3563 267H3738V335H3517L3525 364H4072C4086 364 4095 359 4098 348C4062 316 4004 273 4004 273L3954 335H3842V267H4029C4043 267 4052 262 4055 251C4020 220 3965 179 3965 179L3916 238H3842V185C3863 181 3869 173 3870 162ZM3915 452V545H3680V452ZM3503 923V887H4101V962H4120C4163 962 4218 934 4219 924V142C4240 138 4253 130 4260 121L4148 31L4091 95H3513L3387 42V968H3407C3457 968 3503 939 3503 923Z"/></svg>
 <h1><span class="name">Hong Kong Plaza</span> Community Portal</h1>

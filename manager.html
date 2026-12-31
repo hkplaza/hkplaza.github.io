@@ -4,100 +4,111 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hong Kong Plaza Community Portal</title>
-<link rel="icon" href="logo.png">
+<link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-<link rel="stylesheet" href="shared.css?v=15">
+<link rel="stylesheet" href="shared.css?v=16">
+<link rel="stylesheet" href="office.css?v=16">
 <style>
-  body { font-size: 20px; }
-  .bar .wrap, main.wrap { max-width: 1360px; }
-  main.wrap { padding-top: 40px; padding-bottom: 72px; }
-  h2, summary { font-size: 26px; font-weight: bold; margin-top: 48px; }
-  summary { cursor: pointer; min-height: 48px; padding: 8px 0; }
-  h3 { margin-top: 40px; }
-  .hint { margin-top: 8px; }
-  #message:not(:empty) { margin-top: 24px; }
-
-  #stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 24px; }
-  #stats div { display: flex; flex-direction: column; border-top: 4px solid var(--ink); padding-top: 8px; }
-  #stats dd { order: -1; font-size: 44px; font-weight: bold; line-height: 1.2; }
-  #stats dt { font-size: 18px; line-height: 1.35; }
-
-  #chart { display: grid; grid-template-columns: max-content 1fr; gap: 12px 16px; align-items: center; margin: 16px 0 0; padding: 0; list-style: none; }
-  #chart li { display: contents; }
-  .track { display: flex; align-items: center; gap: 12px; font-weight: bold; }
-  .fill { height: 24px; min-width: 6px; border-radius: 0 4px 4px 0; }
-
-  a.ticket { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 16px 16px 16px 20px; margin-top: 12px; border: 2px solid var(--line); border-left: 12px solid; color: var(--ink); text-decoration: none; }
-  a.ticket:hover { background: #fbf6ea; }
-  .ticket > * { min-width: 0; overflow-wrap: anywhere; }
-  .what, .state { font-weight: bold; }
-  .state { text-align: right; }
-  .where { grid-column: 1 / -1; }
-  .small:last-child { text-align: right; }
-  .head { display: none; }
   .title { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; justify-content: space-between; }
+  #message:not(:empty) { margin-top: 24px; }
+  .hint { margin-top: 4px; }
+  #lists:not([hidden]) { display: grid; gap: 24px; margin-top: 24px; }
+  #lists > *, #calendar .halves > * { min-width: 0; }
+  .sr { position: absolute; clip-path: inset(50%); }
 
-  #calendar { margin-top: 64px; padding-top: 0; border-top: 2px solid var(--red); }
-  #calendar h2 { margin-top: 32px; }
-  #calendar h3 { margin-top: 24px; }
-  #calendar form { max-width: 520px; }
-  #calendar label { display: block; margin-top: 20px; font-weight: bold; }
+  /* Numbers. The one that needs work leads. */
+  #stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  #stats div { display: flex; flex-direction: column; gap: 4px; padding: 20px 24px; background: #fff; border: 1px solid var(--hair); border-radius: var(--radius); }
+  #stats div:first-child { background: var(--red); border-color: var(--red); color: #fff; }
+  #stats dd { order: -1; font-size: 44px; font-weight: 600; line-height: 1.1; }
+  #stats dt { font-size: 17px; line-height: 1.35; }
+
+  #chart { display: grid; gap: 16px; margin: 20px 0 0; padding: 0; list-style: none; }
+  #chart li { display: grid; gap: 6px; font-size: 17px; line-height: 1.35; }
+  .track { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+  .fill { height: 12px; min-width: 6px; border-radius: 0 4px 4px 0; }
+
+  .tickets.card { padding-bottom: 8px; }
+  #open, #closed { margin: 16px -24px 0; }
+  a.ticket { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; padding: 16px 24px 16px 48px; border-top: 1px solid var(--hair); color: var(--ink); text-decoration: none; transition: background-color .15s; }
+  a.ticket::before { left: 24px; top: 24px; }
+  a.ticket:hover { background: var(--page); }
+  a.ticket:focus-visible { outline-offset: -3px; }
+  .ticket > *, .ticket .place { min-width: 0; overflow-wrap: anywhere; }
+  .what { font-weight: 600; }
+  .where { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+  .small { color: var(--soft); font-size: 16px; white-space: nowrap; }
+  .small:last-child { text-align: right; }
+  .ticket .state { justify-self: end; align-self: start; }
+  .head { display: none; }
+  details { margin: 0 -24px; padding: 0 24px; border-top: 1px solid var(--hair); }
+  summary { cursor: pointer; padding: 16px 0; }
+  details #closed { margin-top: 0; }
+
+  #calendar { margin-top: 48px; }
+  #calendar .halves { display: grid; gap: 24px; margin-top: 16px; }
+  #calendar label { display: block; margin-top: 20px; }
   #calendar .box { margin-top: 8px; }
   .times { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
-  #calendar .tick { display: flex; gap: 16px; align-items: center; min-height: 48px; cursor: pointer; }
-  .tick input { width: 28px; height: 28px; margin: 0; accent-color: var(--red); flex: none; }
-  .small-print { font-size: 18px; color: var(--soft); }
+  #calendar .tick { display: flex; gap: 12px; align-items: center; min-height: 48px; cursor: pointer; }
+  .tick input { width: 24px; height: 24px; margin: 0; accent-color: var(--red); flex: none; }
+  .small-print { font-size: 16px; color: var(--soft); }
   .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
   #coming { list-style: none; margin: 0; padding: 0; }
-  #coming li { margin-top: 24px; }
+  #coming li { margin-top: 20px; }
+  #coming li + li { padding-top: 20px; border-top: 1px solid var(--hair); }
+  #coming li + li::before { top: 30px; }
   #coming .buttons { margin-top: 12px; }
-  #coming .button { min-height: 48px; padding: 4px 20px; }
+  @media (max-width: 640px) {
+    #stats { grid-template-columns: 1fr 1fr; gap: 12px; }
+    #stats div { padding: 16px; }
+    #open, #closed, details { margin-left: -16px; margin-right: -16px; }
+    details { padding: 0 16px; }
+    a.ticket { padding: 16px 16px 16px 40px; }
+    a.ticket::before { left: 16px; }
+  }
   @media (max-width: 480px) { .times { grid-template-columns: 1fr; } }
-  @media (min-width: 960px) { .halves { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 64px; } }
+  @media (min-width: 960px) { #calendar .halves { grid-template-columns: 440px minmax(0, 1fr); align-items: start; } }
   /* Computer: tickets become table rows */
   @media (min-width: 840px) {
-    .head, a.ticket { display: grid; grid-template-columns: 96px 180px 64px minmax(0, 1fr) 116px 112px; gap: 16px; align-items: center; font-size: 18px; }
-    .head { margin-top: 16px; padding: 0 18px 8px 32px; font-weight: bold; color: var(--soft); }
-    a.ticket { min-height: 64px; padding: 12px 16px 12px 20px; margin-top: -2px; }
+    .head, a.ticket { display: grid; grid-template-columns: 92px 176px 72px minmax(0, 1fr) 116px 108px; gap: 16px; align-items: center; }
+    .head { margin: 16px -24px 0; padding: 0 24px 8px 48px; font-size: 16px; color: var(--soft); }
+    #open { margin-top: 0; }
+    a.ticket { min-height: 64px; padding-top: 12px; padding-bottom: 12px; }
+    a.ticket::before { top: calc(50% - 6px); }
     .where { display: contents; }
-    .phone { display: none; }
+    .unit .phone { display: none; }
     .number { order: -1; }
-    .state, .small:last-child { order: 1; text-align: left; }
+    .ticket .state, .small:last-child { order: 1; justify-self: start; align-self: center; text-align: left; }
   }
+  /* Phone and tablet: the tickets come before the chart */
+  .categories { order: 1; }
   /* Wide screen: chart beside the tickets */
   @media (min-width: 1200px) {
-    #lists:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 40px; }
+    #lists:not([hidden]) { grid-template-columns: minmax(0, 1fr) 344px; }
     .top { grid-column: 1 / -1; }
     .categories { grid-column: 2; grid-row: 2; align-self: start; }
-    .tickets { grid-column: 1; grid-row: 2; }
-    .categories h3 { margin-top: 48px; }
-    #chart { grid-template-columns: 1fr; gap: 4px; }
-    #chart .track { margin-bottom: 12px; }
-  }
-  @media (max-width: 640px) {
-    #stats { grid-template-columns: 1fr 1fr; gap: 24px 16px; }
-    #chart { grid-template-columns: 1fr; gap: 4px; }
-    #chart .track { margin-bottom: 12px; }
+    .tickets { grid-column: 1; grid-row: 2; align-self: start; }
   }
 </style>
 </head>
 <body>
-<div class="bar on-dark"><div class="wrap"><span>Hong Kong Plaza</span><div id="lang" translate="no"><button type="button" data-lang="en">English</button><button type="button" data-lang="zh">繁體</button><button type="button" data-lang="cn">简体</button></div>
-<script src="shared.js?v=15"></script></div></div>
+<div class="bar"><div class="wrap"><div class="brand"><img src="icon.png" alt="" width="40" height="40"><span>Hong Kong Plaza</span></div><div id="lang" translate="no"><button type="button" data-lang="en">English</button><button type="button" data-lang="zh">繁體</button><button type="button" data-lang="cn">简体</button></div>
+<script src="shared.js?v=16"></script></div></div>
 <main class="wrap">
 <div class="title"><h1>All tickets</h1><button type="button" class="button quiet" id="toCalendar">Calendar</button></div>
 <p id="message" role="alert">Loading...</p>
 <div id="lists" hidden>
   <section class="top">
-  <h2>Summary</h2>
+  <h2 class="sr">Summary</h2>
   <dl id="stats"></dl>
   </section>
-  <section class="categories">
-  <h3>Tickets this year by category</h3>
+  <section class="categories card">
+  <h2>Tickets this year by category</h2>
   <ul id="chart"></ul>
   </section>
-  <section class="tickets">
+  <section class="tickets card">
   <h2>Open (<span id="openCount"></span>)</h2>
   <p class="hint">Tap a ticket to see it, add a note or close it.</p>
   <div class="head" aria-hidden="true"><span>Ticket</span><span>Category</span><span>Unit</span><span>Location</span><span>Status</span><span>Reported</span></div>
@@ -111,7 +122,7 @@
 <section id="calendar" hidden>
   <h2>Calendar</h2>
   <div class="halves">
-  <form id="event" novalidate>
+  <form id="event" class="card" novalidate>
     <h3 id="eventHeading">Add to calendar</h3>
     <label for="title">Title *</label>
     <input class="box" id="title" name="title" maxlength="100">
@@ -131,7 +142,7 @@
     <div class="buttons"><button class="button" id="save">Add to calendar</button><button type="button" class="button quiet" id="cancel" hidden>Cancel</button></div>
     <p id="eventMessage" class="hint" role="alert"></p>
   </form>
-  <div>
+  <div class="card">
     <h3>Coming up</h3>
     <ul id="coming"></ul>
   </div>
@@ -168,8 +179,9 @@ function summary(tickets) {
   var counts = DATA.categories.map(function (c) {
     return tickets.filter(function (t) { return known(t.category) === c && t.created.slice(0, 4) === year; }).length;
   }), most = Math.max.apply(null, counts);
-  DATA.categories.forEach(function (c, i) {
-    if (!counts[i]) return;
+  // Most common first
+  DATA.categories.map(function (c, i) { return i; }).filter(function (i) { return counts[i]; }).sort(function (a, b) { return counts[b] - counts[a]; }).forEach(function (i) {
+    var c = DATA.categories[i];
     var row = document.createElement('li'), name = document.createElement('span'), track = document.createElement('span'), bar = document.createElement('span');
     name.textContent = c;
     track.className = 'track';
@@ -199,9 +211,10 @@ function fill(id, tickets) {
     a.style.borderLeftColor = color(t.category);
     a.href = t.link + '&m=' + encodeURIComponent(DATA.code);
     a.append(part('what', [t.category]), part('state', [t.status]),
-      part('where', [part('phone', ['Unit', ' ']), plain(t.unit), part('phone', [', ']),
-        t.when ? part('', [part('', [t.location]), part('', [', ']), timeOf(t.when)]) : plain(t.location)]),
+      part('where', [part('unit', [part('phone', ['Unit', ' ']), plain(t.unit)]),
+        part('place', t.when ? [part('', [t.location]), timeOf(t.when)] : [plain(t.location)])]),
       part('small number', [t.ticket]), part('small', [t.created]));
+    a.querySelector('.state').dataset.status = t.status;
     el(id).appendChild(a);
   });
 }
@@ -209,7 +222,7 @@ function fill(id, tickets) {
 // Text that has to be written again when the language changes.
 var redraw = [];
 function timeOf(when) {
-  var e = document.createElement('span'), write = function () { e.textContent = dateText(when.date) + ', ' + rangeText(when); };
+  var e = document.createElement('span'), write = function () { e.textContent = comma() + dateText(when.date) + comma() + rangeText(when); };
   write();
   redraw.push(write);
   return e;

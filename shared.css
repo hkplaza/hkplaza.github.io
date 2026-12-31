@@ -2,7 +2,7 @@
   :root { --red: #961818; --red-dark: #741010; --gold: #cda452; --cream: #f0e2c4; --ink: #1f1a17; --soft: #4a423d; --line: #857a73; --error: #b00020; --chinese: "PingFang HK", "Microsoft JhengHei", "Noto Sans TC"; }
   html[lang="zh-Hans-CN"] { --chinese: "PingFang SC", "Microsoft YaHei", "Noto Sans SC"; }
   * { box-sizing: border-box; }
-  body { margin: 0; color: var(--ink); background: #fff; font: 18px/1.5 Verdana, var(--chinese), sans-serif; }
+  body { margin: 0; line-break: strict; color: var(--ink); background: #fff; font: 18px/1.5 Verdana, var(--chinese), sans-serif; }
   h1, h2, h3, p, ol, dl, dd, fieldset { margin: 0; padding: 0; }
   h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
   h1 { font-size: 30px; }

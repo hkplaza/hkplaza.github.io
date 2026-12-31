@@ -413,6 +413,8 @@ function rangeText(e) {
   return clockText(e.start) + (e.end ? (lang !== 'en' ? '至' : ' to ') + clockText(e.end) : '');
 }
 var EVENT_COLORS = { 'Meeting': '#6a4ce2', 'Pest control': '#008a17', 'Alarm or fire test': '#ec4647', 'Maintenance or shutoff': '#f2a600', 'Elevator': '#257de0', 'Other': '#857a73' };
+// Chinese uses its own comma.
+function comma() { return lang === 'en' ? ', ' : '，'; }
 // One calendar item, for the lists: title, date and time, category and place.
 function eventItem(e) {
   var li = document.createElement('li'), title = document.createElement('b'), when = document.createElement('span'), what = document.createElement('div');
@@ -420,9 +422,9 @@ function eventItem(e) {
   li.style.borderLeftColor = EVENT_COLORS[e.category];
   title.textContent = e.title;
   title.translate = e.title === 'Elevator booked';
-  when.textContent = dateText(e.date) + ', ' + rangeText(e);
+  when.textContent = dateText(e.date) + comma() + rangeText(e);
   what.append(e.category);
-  if (e.place) { var place = document.createElement('span'); place.translate = false; place.textContent = ', ' + e.place; what.append(place); }
+  if (e.place) { var place = document.createElement('span'); place.translate = false; place.textContent = comma() + e.place; what.append(place); }
   li.append(title, when, what);
   return li;
 }
